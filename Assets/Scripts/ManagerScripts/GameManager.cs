@@ -20,11 +20,6 @@ public class GameManager : MonoBehaviour
 
     public GameState State { get; private set; } = GameState.Ready;
 
-    [Header("Manager Prefab")]
-    public GameObject audioManager_P;
-    public GameObject attackPointManager_P;
-    //public GameObject uiManager_P;
-
     [Header("Manager Component")]
     public AudioManager audioManager;
     public AttackPointManager attackPointManager;
@@ -56,32 +51,6 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        audioManager = Instantiate(audioManager_P).GetComponent<AudioManager>();
-        attackPointManager = Instantiate(attackPointManager_P, transform.position, Quaternion.identity).GetComponent<AttackPointManager>();
-
-        //uiManager = Instantiate(uiManager_P, transform.position, Quaternion.identity).GetComponent<UIManager>();
-
-        // ---- Find the two fighters if they weren't dragged in ---------------------------
-        // EnemyParameter / PlayerParameter already have static "instance" fields, so we can
-        // reach their GameObjects without searching the whole scene.
-
-        //if (enemyFsm == null && EnemyParameter.instance != null) enemyFsm = GameObject.FindWithTag("Enemy").GetComponent<FSM>();
-        //if (playerFsm == null && PlayerParameter.instance != null) playerFsm = GameObject.FindWithTag("player").GetComponent<P_FSM>();
-
-        //if (enemyFsm == null || playerFsm == null)
-        //{
-        //    Debug.LogError("[GameManager] Could not find the enemy FSM and/or the player P_FSM. Drag them into the GameManager.");
-        //    return;
-        //}
-
-        // ---- Listen for deaths ------------------------------------------------------------
-        // "+=" subscribes a function to the event we added to HealthSystem.
-
-        //enemyHealth = enemyFsm.GetComponent<HealthSystem>();
-        //playerHealth = playerFsm.GetComponent<HealthSystem>();
-
-        //enemyHealth.OnDied += OnEnemyDied;
-        //playerHealth.OnDied += OnPlayerDied;
 
         StartCoroutine(StartFight());
     }

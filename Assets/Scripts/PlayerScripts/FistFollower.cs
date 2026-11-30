@@ -5,6 +5,10 @@ public class FistFollower : MonoBehaviour
     [Header("Target VR Controller")]
     public Transform controllerTransform;
 
+    [Header("Target VR Controller Offset")]
+    public float posOffset_Y;
+    public float posOffest_Z;
+
     [Header("Locked Fist Scale")]
     public Vector3 customScale = new Vector3(0.01f, 0.01f, 0.01f); // Change this to your preferred size
 
@@ -19,6 +23,9 @@ public class FistFollower : MonoBehaviour
 
         // Match the controller's position.
         transform.position = controllerTransform.position;
+
+        Vector3 pos = new Vector3(transform.position.x, transform.position.y - posOffset_Y, transform.position.z - posOffest_Z);
+        transform.position = pos;
 
         // Match the controller's rotation.
         transform.rotation = controllerTransform.rotation * rotOffset;

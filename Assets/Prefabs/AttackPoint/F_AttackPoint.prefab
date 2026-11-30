@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 1250890958145151980}
   - component: {fileID: 7973302829124336137}
   - component: {fileID: 3587703382177997537}
-  - component: {fileID: -2758885298357683260}
   m_Layer: 0
   m_Name: F_AttackPoint
   m_TagString: Untagged
@@ -113,24 +112,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &-2758885298357683260
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 672213231774864342}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9623ffcea143fe54c9e8c9aaa0241fc3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ATP_Script
-  atpTypeName: F_ATP
-  isActive: 0
-  activeDelay: 0.1
-  maxAllowedAngle: 70
-  minPunchSpeed: 0.8
-  vFXSpawnPos: {fileID: 3779450749113100767}
 --- !u!1 &796887809489884019
 GameObject:
   m_ObjectHideFlags: 0
@@ -174,6 +155,7 @@ GameObject:
   - component: {fileID: 3065133324100607058}
   - component: {fileID: 9087132488189797176}
   - component: {fileID: 6326873821806415007}
+  - component: {fileID: 497769635969842379}
   m_Layer: 0
   m_Name: HitPoint
   m_TagString: Untagged
@@ -190,7 +172,7 @@ Transform:
   m_GameObject: {fileID: 6494604070782811825}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.343}
+  m_LocalPosition: {x: 0, y: 0, z: -0.258}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -274,3 +256,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &497769635969842379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6494604070782811825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9623ffcea143fe54c9e8c9aaa0241fc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ATP_Script
+  atpTypeName: F_ATP
+  isActive: 0
+  activeDelay: 0.1
+  maxAllowedAngle: 5
+  minPunchSpeed: 0.8
+  vFXSpawnPos: {fileID: 3779450749113100767}

@@ -14,7 +14,7 @@ public class AttackPointManager : MonoBehaviour
     public List<GameObject> attackPoints = new List<GameObject>();
 
     [Header("Placement (all measured from the player's HEAD)")]
-    public Transform spawnPoint;
+    public List<Transform> spawnPoints = new List<Transform>();
 
     [Tooltip("How far in front of the head the bubble appears (metres). Roughly arm's length minus a bit, so the player doesn't have to fully stretch.")]
     public float bubbleDistance = 0.55f;
@@ -37,9 +37,10 @@ public class AttackPointManager : MonoBehaviour
     private GameObject currentAttackPoint;
     private Coroutine respawnRoutine;
 
-    public int spawnLimit;
+    
     [SerializeField]
-    int currentSpawnLimit;
+    int currentPointCount;
+    public int pointCount;
 
     public float roundDuration;
 
@@ -65,14 +66,14 @@ public class AttackPointManager : MonoBehaviour
 
     void InitiateNewGame()
     {
-        currentSpawnLimit = spawnLimit;
         SpawnAttackPoint();
         ActivateTimer();
     }
 
-    public void DestroyCurrentATP()
+    public void DestroyCurrentATP(GameObject atp)
     {
-        Destroy(currentAttackPoint);
+        Destroy(atp);
+        currentPointCount--;
         CheckCurrentSpawnLimit();
     }
 
@@ -85,22 +86,31 @@ public class AttackPointManager : MonoBehaviour
 
         AudioManager.instance.Play(1, "hpChangeSfx", false);
 
-        if (currentSpawnLimit <= 0)
+        if (currentPointCount > 0)
         {
-            DeactivateTimer();
-            InitiateNewGame();
+            return;
+            //DeactivateTimer();
+            //InitiateNewGame();
         }
         else
         {
-            StartCoroutine(I_SpawnAfterDelay());
+            //StartCoroutine(I_SpawnAfterDelay());
+            DeactivateTimer();
+            InitiateNewGame();
         }
+
     }
 
     public void SpawnAttackPoint()
     {
-        currentAttackPoint = Instantiate(attackPoints[Random.Range(0, attackPoints.Count)], spawnPoint.transform.position, Quaternion.identity);
-        currentSpawnLimit--;
-        UIManager.instance.UpdateRemainBallUI(currentSpawnLimit);
+        for (int i=0; i < pointCount; i++)
+        {
+            Instantiate(attackPoints[Random.Range(0, attackPoints.Count)], spawnPoints[i].transform.position, Quaternion.identity);
+            currentPointCount++;
+            UIManager.instance.UpdateRemainBallUI(currentPointCount);
+        }
+
+        //Debug.Log("Done");
     }
 
     IEnumerator I_SpawnAfterDelay()
@@ -108,15 +118,6 @@ public class AttackPointManager : MonoBehaviour
         yield return new WaitForSeconds(respawnDelay);
         SpawnAttackPoint();
     }
-
-    //IEnumerator I_InitiateNewGame(float initiationDelay)
-    //{
-    //    yield return new WaitForSeconds(initiationDelay);
-    //    currentSpawnLimit = 0;
-    //    SpawnAttackPoint();
-    //    ActivateTimer();
-    //    Debug.Log("Done");
-    //}
 
     private void Update()
     {

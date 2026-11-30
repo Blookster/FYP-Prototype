@@ -13,7 +13,7 @@ public class ATP_Script : MonoBehaviour
 
     [Header("Detection Tuning")]
     [Tooltip("Max angle difference (in degrees) allowed between punch velocity and required direction. 65-75 feels responsive in VR.")]
-    public float maxAllowedAngle = 70.0f;
+    public float maxAllowedAngle = 5.0f;
     public float minPunchSpeed = 0.8f;
 
     public Transform vFXSpawnPos;
@@ -27,19 +27,26 @@ public class ATP_Script : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        TryDetectPunch(other);
+        if (other.gameObject.tag == "PlayerHandHitPoint")
+        {
+            TryDetectPunch(other);
+        }
+        
     }
 
     // Catches punches if the glove was already overlapping when activeDelay finished
     private void OnTriggerStay(Collider other)
     {
-        TryDetectPunch(other);
+        if (other.gameObject.tag == "PlayerHandHitPoint")
+        {
+            TryDetectPunch(other);
+        }
     }
 
     private void TryDetectPunch(Collider other)
     {
         if (!isActive || isConsumed) return;
-        if (!other.CompareTag("PlayerHand")) return;
+        //if (!other.CompareTag("PlayerHand")) return;
 
         PlayerHandSpeedDetecter speedDetector = other.GetComponent<PlayerHandSpeedDetecter>();
         float speed = speedDetector != null ? speedDetector.currentSpeed : 0f;
@@ -51,46 +58,48 @@ public class ATP_Script : MonoBehaviour
 
         // Expected punch travel direction based on ATP type
         Vector3 requiredDir;
-        switch (atpTypeName)
-        {
-            case "F_ATP": // Straight punch into the target (+forward)
-                requiredDir = transform.forward;
-                VFXManager.instance.SpawnHitVFXInFront(vFXSpawnPos);
-                break;
-            case "L_ATP": // Punch coming from the left side moving right (+right)
-                requiredDir = transform.right;
-                VFXManager.instance.SpawnHitVFXInLeft(vFXSpawnPos);
-                break;
-            case "R_ATP": // Punch coming from the right side moving left (-right)
-                VFXManager.instance.SpawnHitVFXInRight(vFXSpawnPos);
-                requiredDir = -transform.right;
-                break;
-            case "B_ATP": // Uppercut coming from the bottom moving up (+up)
-                VFXManager.instance.SpawnHitVFXInBottom(vFXSpawnPos);
-                requiredDir = transform.up;
-                break;
-            default:
-                Debug.LogWarning("Type of ATP not found: " + atpTypeName);
-                return;
-        }
+        //switch (atpTypeName)
+        //{
+        //    case "F_ATP": // Straight punch into the target (+forward)
+        //        requiredDir = transform.forward;
+        //        VFXManager.instance.SpawnHitVFXInFront(vFXSpawnPos);
+        //        break;
+        //    case "L_ATP": // Punch coming from the left side moving right (+right)
+        //        requiredDir = transform.right;
+        //        VFXManager.instance.SpawnHitVFXInLeft(vFXSpawnPos);
+        //        break;
+        //    case "R_ATP": // Punch coming from the right side moving left (-right)
+        //        VFXManager.instance.SpawnHitVFXInRight(vFXSpawnPos);
+        //        requiredDir = -transform.right;
+        //        break;
+        //    case "B_ATP": // Uppercut coming from the bottom moving up (+up)
+        //        VFXManager.instance.SpawnHitVFXInBottom(vFXSpawnPos);
+        //        requiredDir = transform.up;
+        //        break;
+        //    default:
+        //        Debug.LogWarning("Type of ATP not found: " + atpTypeName);
+        //        return;
+        //}
 
-        float angle = Vector3.Angle(requiredDir, punchDir);
+        //float angle = Vector3.Angle(requiredDir, punchDir);
 
-        if (angle <= maxAllowedAngle)
-        {
-            isConsumed = true;
-            DetectionHit();
-        }
-        else
-        {
-            DetectionMiss();
-        }
+        //if (angle <= maxAllowedAngle)
+        //{
+        //    isConsumed = true;
+        //    DetectionHit();
+        //}
+        //else
+        //{
+        //    DetectionMiss();
+        //}
+
+        DetectionHit();
     }
 
     void DetectionHit()
     {
         GameManager.instance.audioManager.Play(0, "hitSfx", false);
-        AttackPointManager.instance.DestroyCurrentATP();
+        AttackPointManager.instance.DestroyCurrentATP(this.gameObject);
         Debug.Log("Hit!!!");
     }
 

@@ -34,6 +34,7 @@ TagManager:
   - EnemyHand
   - PlayerHand
   - Enemy
+  - PlayerHandHitPoint
   layers:
   - Default
   - TransparentFX
@@ -70,6 +71,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Player Stuff
+    uniqueID: 455029179
     locked: 0
   m_RenderingLayers:
   - Default
