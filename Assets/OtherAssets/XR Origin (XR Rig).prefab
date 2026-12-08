@@ -103,7 +103,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6252985296775346897}
   - component: {fileID: 1587703359969064278}
-  - component: {fileID: 6127387218416331831}
   - component: {fileID: 2998476358932784892}
   - component: {fileID: 3662228625202844465}
   - component: {fileID: 5726757213971982285}
@@ -148,31 +147,6 @@ MonoBehaviour:
   m_CameraFloorOffsetObject: {fileID: 652500134658297185}
   m_RequestedTrackingOriginMode: 0
   m_CameraYOffset: 1.36144
---- !u!143 &6127387218416331831
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 166499277535390479}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 1.36144
-  m_Radius: 0.1
-  m_SlopeLimit: 45
-  m_StepOffset: 0.5
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0.76072, z: 0}
 --- !u!114 &2998476358932784892
 MonoBehaviour:
   m_ObjectHideFlags: 0

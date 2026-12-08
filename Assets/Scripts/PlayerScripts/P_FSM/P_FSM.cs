@@ -202,12 +202,12 @@ public class P_FSM : MonoBehaviour
         transform.localPosition = Vector3.Lerp(transform.localPosition, playerParameter.fixedLocalPosition, 15f * Time.deltaTime);
     }
 
-    public void ReturnHandsToRest()
+    /*public void ReturnHandsToRest()
     {
         if (playerParameter.leftHand) playerParameter.leftHand.localPosition = Vector3.Lerp(playerParameter.leftHand.localPosition, playerParameter.originalHandPositions[0], 10f * Time.deltaTime);
         if (playerParameter.rightHand) playerParameter.rightHand.localPosition = Vector3.Lerp(playerParameter.rightHand.localPosition, playerParameter.originalHandPositions[1], 10f * Time.deltaTime);
     }
-
+    
     public void RaiseHandsForBlock()
     {
         float targetY = playerParameter.originalHandY + playerParameter.blockHandRaiseY;
@@ -224,6 +224,7 @@ public class P_FSM : MonoBehaviour
             playerParameter.rightHand.localPosition = pos;
         }
     }
+    */
 
     // Called by the enemy's AttackState when a punch is in reach of the player's head.
     // [CHANGED] Now it really applies damage. It is a chain of "does something save the player?"

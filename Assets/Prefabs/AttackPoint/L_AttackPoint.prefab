@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 3383759256452228299}
   - component: {fileID: 6625506757900032276}
   - component: {fileID: 8924837402500806616}
+  - component: {fileID: 6550849225151852012}
   m_Layer: 0
   m_Name: L_AttackPoint
   m_TagString: Untagged
@@ -137,12 +138,32 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6550849225151852012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6080434911495681493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9623ffcea143fe54c9e8c9aaa0241fc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ATP_Script
+  requiredDirection: 1
+  customLocalDirection: {x: 0, y: 0, z: 1}
+  maxAllowedAngle: 60
+  minPunchSpeed: 0.8
+  activeDelay: 0.1
+  missCooldown: 0.35
+  vFXSpawnPos: {fileID: 0}
+  isActive: 0
 --- !u!1 &6805825918737341052
 GameObject:
   m_ObjectHideFlags: 0
@@ -268,9 +289,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9623ffcea143fe54c9e8c9aaa0241fc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ATP_Script
-  atpTypeName: L_ATP
-  isActive: 0
-  activeDelay: 0.1
+  requiredDirection: 0
+  customLocalDirection: {x: 0, y: 0, z: 1}
   maxAllowedAngle: 5
   minPunchSpeed: 0.8
+  activeDelay: 0.1
+  missCooldown: 0.35
   vFXSpawnPos: {fileID: 849639693277446906}
+  isActive: 0

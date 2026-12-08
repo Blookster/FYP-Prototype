@@ -1,10 +1,6 @@
-using Meta.WitAi;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-
 
 public class AttackPointManager : MonoBehaviour
 {
@@ -13,130 +9,181 @@ public class AttackPointManager : MonoBehaviour
     [Header("Bubble Prefabs (one is picked at random each time)")]
     public List<GameObject> attackPoints = new List<GameObject>();
 
-    [Header("Placement (all measured from the player's HEAD)")]
+    [Header("Spawn Locations")]
     public List<Transform> spawnPoints = new List<Transform>();
 
-    [Tooltip("How far in front of the head the bubble appears (metres). Roughly arm's length minus a bit, so the player doesn't have to fully stretch.")]
-    public float bubbleDistance = 0.55f;
-
-    [Tooltip("Height relative to the head (metres). Negative = lower than the eyes, around chest height is comfortable.")]
-    public float bubbleHeightOffset = -0.25f;
+    [Tooltip("Minimum distance (metres) required between two spawned bubbles so they never stack.")]
+    public float minSpawnSpacing = 0.25f;
 
     [Header("Round Rules")]
-    [Tooltip("Seconds between a bubble being popped and the next one appearing.")]
+    public int pointCount = 3;
+    public float roundDuration = 10f;
     public float respawnDelay = 0.8f;
-
     public float nextGameDelay = 1.5f;
-
-    [Tooltip("Bubble damage = the player's current punch damage x this. (The player's damage already doubles during the fist-bump special.)")]
     public float bubbleDamageScale = 1.5f;
 
-    //[Tooltip("Optional: a particle effect prefab to play where the bubble pops.")]
-    //public GameObject popEffectPrefab;
-
-    private GameObject currentAttackPoint;
-    private Coroutine respawnRoutine;
-
-    
-    [SerializeField]
-    int currentPointCount;
-    public int pointCount;
-
-    public float roundDuration;
-
-    [SerializeField]
-    float roundTimer;
-
-    [SerializeField]
-    bool isCountingTime;
+    [Header("Debug / Live State")]
+    [SerializeField] private int currentPointCount;
+    [SerializeField] private float roundTimer;
+    [SerializeField] private bool isCountingTime;
 
     public EnemyController enemyController;
+
+    // Tracks every currently spawned ATP bubble so old ones can always be cleared cleanly
+    private readonly List<GameObject> activeAttackPoints = new List<GameObject>();
 
     private void Awake()
     {
         if (instance != null) Destroy(this);
-        else if (instance == null) instance = this;
+        else instance = this;
     }
 
     private void Start()
     {
+        if (roundDuration <= 0f) roundDuration = 10f;
         InitiateNewGame();
-        //StartCoroutine(I_InitiateNewGame(0));
     }
 
     void InitiateNewGame()
     {
+        ClearActiveAttackPoints();
         SpawnAttackPoint();
         ActivateTimer();
     }
 
-    public void DestroyCurrentATP(GameObject atp)
+    public void ClearActiveAttackPoints()
     {
-        Destroy(atp);
-        currentPointCount--;
-        CheckCurrentSpawnLimit();
+        for (int i = 0; i < activeAttackPoints.Count; i++)
+        {
+            if (activeAttackPoints[i] != null)
+            {
+                Destroy(activeAttackPoints[i]);
+            }
+        }
+
+        activeAttackPoints.Clear();
+        currentPointCount = 0;
+
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.UpdateRemainBallUI(currentPointCount);
+        }
     }
 
+    public void DestroyCurrentATP(GameObject atp)
+    {
+        if (atp == null) return;
+
+        activeAttackPoints.Remove(atp);
+        Destroy(atp);
+
+        currentPointCount = activeAttackPoints.Count;
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.UpdateRemainBallUI(currentPointCount);
+        }
+
+        CheckCurrentSpawnLimit();
+    }
 
     void CheckCurrentSpawnLimit()
     {
         // Deal damage on every bubble hit (drains Guard first, then HP once broken)
         float damage = (PlayerParameter.instance != null) ? PlayerParameter.instance.GetCurrentDamage() : 10f;
-        GameManager.instance.enemyHealthscript.TakeDamage(damage);
-
-        AudioManager.instance.Play(1, "hpChangeSfx", false);
-
-        if (currentPointCount > 0)
+        if (GameManager.instance != null && GameManager.instance.enemyHealthscript != null)
         {
-            return;
-            //DeactivateTimer();
-            //InitiateNewGame();
+            GameManager.instance.enemyHealthscript.TakeDamage(damage);
         }
-        else
+
+        if (AudioManager.instance != null)
         {
-            //StartCoroutine(I_SpawnAfterDelay());
+            AudioManager.instance.Play(1, "hpChangeSfx", false);
+        }
+
+        if (currentPointCount <= 0)
+        {
             DeactivateTimer();
             InitiateNewGame();
         }
-
     }
 
     public void SpawnAttackPoint()
     {
-        for (int i=0; i < pointCount; i++)
+        if (attackPoints.Count == 0 || spawnPoints.Count == 0)
         {
-            Instantiate(attackPoints[Random.Range(0, attackPoints.Count)], spawnPoints[i].transform.position, Quaternion.identity);
-            currentPointCount++;
-            UIManager.instance.UpdateRemainBallUI(currentPointCount);
+            Debug.LogWarning("[AttackPointManager] Assign attackPoints and spawnPoints in the Inspector.");
+            return;
         }
 
-        //Debug.Log("Done");
-    }
+        // Copy valid spawn points and shuffle them so each wave picks unique, varied positions
+        List<Transform> candidates = new List<Transform>();
+        foreach (Transform sp in spawnPoints)
+        {
+            if (sp != null && !candidates.Contains(sp))
+            {
+                candidates.Add(sp);
+            }
+        }
 
-    IEnumerator I_SpawnAfterDelay()
-    {
-        yield return new WaitForSeconds(respawnDelay);
-        SpawnAttackPoint();
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
+        }
+
+        List<Vector3> usedPositions = new List<Vector3>();
+        int targetCount = Mathf.Min(pointCount, candidates.Count);
+
+        for (int i = 0; i < candidates.Count && activeAttackPoints.Count < targetCount; i++)
+        {
+            Transform sp = candidates[i];
+
+            // Skip any spawn point that overlaps an already-used position
+            bool tooClose = false;
+            for (int u = 0; u < usedPositions.Count; u++)
+            {
+                if (Vector3.Distance(sp.position, usedPositions[u]) < minSpawnSpacing)
+                {
+                    tooClose = true;
+                    break;
+                }
+            }
+            if (tooClose) continue;
+
+            GameObject prefab = attackPoints[Random.Range(0, attackPoints.Count)];
+            GameObject spawned = Instantiate(prefab, sp.position, sp.rotation);
+
+            activeAttackPoints.Add(spawned);
+            usedPositions.Add(sp.position);
+        }
+
+        currentPointCount = activeAttackPoints.Count;
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.UpdateRemainBallUI(currentPointCount);
+        }
     }
 
     private void Update()
     {
-        if (isCountingTime && roundTimer > 0)
+        if (!isCountingTime) return;
+
+        if (roundTimer > 0f)
         {
             roundTimer -= Time.deltaTime;
-            UIManager.instance.UpdateTimerUI((int)roundTimer);
+            if (UIManager.instance != null)
+            {
+                UIManager.instance.UpdateTimerUI(Mathf.CeilToInt(Mathf.Max(0f, roundTimer)));
+            }
         }
-        else if (roundTimer <= 0)
+        else
         {
-            //GameManager.instance.playerHealthscript.TakeDamage(10);
-            //AudioManager.instance.Play(1, "hpChangeSfx", false);
-
-            EnemyParameter.instance.enemyController.AttackWhenTimeIsOver();
+            if (EnemyParameter.instance != null && EnemyParameter.instance.enemyController != null)
+            {
+                EnemyParameter.instance.enemyController.AttackWhenTimeIsOver();
+            }
 
             DeactivateTimer();
-
-            Destroy(currentAttackPoint);
-
             InitiateNewGame();
         }
     }
@@ -149,9 +196,11 @@ public class AttackPointManager : MonoBehaviour
 
     void DeactivateTimer()
     {
-        UIManager.instance.UpdateTimerUI(0);
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.UpdateTimerUI(0);
+        }
         isCountingTime = false;
         roundTimer = roundDuration;
     }
-
 }

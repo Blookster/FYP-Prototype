@@ -3,20 +3,41 @@ using UnityEngine;
 
 public class ATP_Script : MonoBehaviour
 {
-    public string atpTypeName;
+    public enum PunchDirection
+    {
+        Forward,    // Straight punch (+Z)
+        FromLeft,   // Hook from left moving right (+X)
+        FromRight,  // Hook from right moving left (-X)
+        FromBottom, // Uppercut moving up (+Y)
+        Custom      // Uses customLocalDirection below
+    }
 
-    [SerializeField]
-    private bool isActive;
-    private bool isConsumed = false;
+    [Header("Direction Settings")]
+    public PunchDirection requiredDirection = PunchDirection.Forward;
 
-    public float activeDelay = 0.1f;
+    [Tooltip("Only used when Required Direction is set to Custom.")]
+    public Vector3 customLocalDirection = Vector3.forward;
 
     [Header("Detection Tuning")]
-    [Tooltip("Max angle difference (in degrees) allowed between punch velocity and required direction. 65-75 feels responsive in VR.")]
-    public float maxAllowedAngle = 5.0f;
+    [Tooltip("Max angle difference (degrees) allowed between fist direction and required direction. 55-70 feels responsive in VR.")]
+    [Range(5f, 120f)]
+    public float maxAllowedAngle = 60f;
+
+    [Tooltip("Minimum fist speed (m/s) required to register a punch.")]
     public float minPunchSpeed = 0.8f;
 
+    [Tooltip("Delay after spawning before this ATP can be hit.")]
+    public float activeDelay = 0.1f;
+
+    [Tooltip("Cooldown between miss SFX triggers while a glove remains inside the bubble.")]
+    public float missCooldown = 0.35f;
+
+    [Header("VFX")]
     public Transform vFXSpawnPos;
+
+    [SerializeField] private bool isActive;
+    private bool isConsumed;
+    private float nextMissTime;
 
     private void Start()
     {
@@ -27,17 +48,15 @@ public class ATP_Script : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.tag == "PlayerHandHitPoint")
+        if (other.CompareTag("PlayerHandHitPoint"))
         {
             TryDetectPunch(other);
         }
-        
     }
 
-    // Catches punches if the glove was already overlapping when activeDelay finished
     private void OnTriggerStay(Collider other)
     {
-        if (other.gameObject.tag == "PlayerHandHitPoint")
+        if (other.CompareTag("PlayerHandHitPoint"))
         {
             TryDetectPunch(other);
         }
@@ -46,72 +65,112 @@ public class ATP_Script : MonoBehaviour
     private void TryDetectPunch(Collider other)
     {
         if (!isActive || isConsumed) return;
-        //if (!other.CompareTag("PlayerHand")) return;
 
-        PlayerHandSpeedDetecter speedDetector = other.GetComponent<PlayerHandSpeedDetecter>();
-        float speed = speedDetector != null ? speedDetector.currentSpeed : 0f;
+        PlayerHandSpeedDetecter detector = other.GetComponent<PlayerHandSpeedDetecter>();
+        if (detector == null) detector = other.GetComponentInParent<PlayerHandSpeedDetecter>();
+        if (detector == null) return;
 
-        if (speed < minPunchSpeed) return;
+        // 1. Check minimum punch speed and ensure the fist actually moved
+        if (detector.currentSpeed < minPunchSpeed || detector.fistDirection == Vector3.zero) return;
 
-        // Direction from the glove's entry point toward the center of the ATP bubble
-        Vector3 punchDir = (transform.position - other.transform.position).normalized;
+        // 2. Compare stored fist travel direction against the ATP's required direction
+        Vector3 requiredDir = GetRequiredDirection();
+        float angle = Vector3.Angle(requiredDir, detector.fistDirection);
 
-        // Expected punch travel direction based on ATP type
-        Vector3 requiredDir;
-        //switch (atpTypeName)
-        //{
-        //    case "F_ATP": // Straight punch into the target (+forward)
-        //        requiredDir = transform.forward;
-        //        VFXManager.instance.SpawnHitVFXInFront(vFXSpawnPos);
-        //        break;
-        //    case "L_ATP": // Punch coming from the left side moving right (+right)
-        //        requiredDir = transform.right;
-        //        VFXManager.instance.SpawnHitVFXInLeft(vFXSpawnPos);
-        //        break;
-        //    case "R_ATP": // Punch coming from the right side moving left (-right)
-        //        VFXManager.instance.SpawnHitVFXInRight(vFXSpawnPos);
-        //        requiredDir = -transform.right;
-        //        break;
-        //    case "B_ATP": // Uppercut coming from the bottom moving up (+up)
-        //        VFXManager.instance.SpawnHitVFXInBottom(vFXSpawnPos);
-        //        requiredDir = transform.up;
-        //        break;
-        //    default:
-        //        Debug.LogWarning("Type of ATP not found: " + atpTypeName);
-        //        return;
-        //}
-
-        //float angle = Vector3.Angle(requiredDir, punchDir);
-
-        //if (angle <= maxAllowedAngle)
-        //{
-        //    isConsumed = true;
-        //    DetectionHit();
-        //}
-        //else
-        //{
-        //    DetectionMiss();
-        //}
-
-        DetectionHit();
+        if (angle <= maxAllowedAngle)
+        {
+            isConsumed = true;
+            DetectionHit();
+        }
+        else if (Time.time >= nextMissTime)
+        {
+            nextMissTime = Time.time + missCooldown;
+            DetectionMiss(angle);
+        }
     }
 
-    void DetectionHit()
+    private Vector3 GetRequiredDirection()
     {
-        GameManager.instance.audioManager.Play(0, "hitSfx", false);
-        AttackPointManager.instance.DestroyCurrentATP(this.gameObject);
-        Debug.Log("Hit!!!");
+        switch (requiredDirection)
+        {
+            case PunchDirection.Forward:
+                return transform.forward;
+            case PunchDirection.FromLeft:
+                return transform.right;
+            case PunchDirection.FromRight:
+                return -transform.right;
+            case PunchDirection.FromBottom:
+                return transform.up;
+            case PunchDirection.Custom:
+                return transform.TransformDirection(customLocalDirection).normalized;
+            default:
+                return transform.forward;
+        }
     }
 
-    void DetectionMiss()
+    private void SpawnHitVFX()
     {
-        GameManager.instance.audioManager.Play(0, "missSfx", false);
-        Debug.Log("Miss!!!");
+        if (VFXManager.instance == null) return;
+
+        Transform spawnTarget = vFXSpawnPos != null ? vFXSpawnPos : transform;
+
+        switch (requiredDirection)
+        {
+            case PunchDirection.Forward:
+                VFXManager.instance.SpawnHitVFXInFront(spawnTarget);
+                break;
+            case PunchDirection.FromLeft:
+                VFXManager.instance.SpawnHitVFXInLeft(spawnTarget);
+                break;
+            case PunchDirection.FromRight:
+                VFXManager.instance.SpawnHitVFXInRight(spawnTarget);
+                break;
+            case PunchDirection.FromBottom:
+                VFXManager.instance.SpawnHitVFXInBottom(spawnTarget);
+                break;
+            case PunchDirection.Custom:
+                VFXManager.instance.SpawnHitVFXInFront(spawnTarget);
+                break;
+        }
     }
 
-    IEnumerator I_WaitToActive()
+    private void DetectionHit()
+    {
+        SpawnHitVFX();
+
+        if (GameManager.instance != null && GameManager.instance.audioManager != null)
+        {
+            GameManager.instance.audioManager.Play(0, "hitSfx", false);
+        }
+
+        if (AttackPointManager.instance != null)
+        {
+            AttackPointManager.instance.DestroyCurrentATP(gameObject);
+        }
+
+        Debug.Log($"[ATP] Hit! ({requiredDirection})");
+    }
+
+    private void DetectionMiss(float angle)
+    {
+        if (GameManager.instance != null && GameManager.instance.audioManager != null)
+        {
+            GameManager.instance.audioManager.Play(0, "missSfx", false);
+        }
+
+        Debug.Log($"[ATP] Miss! Required: {requiredDirection}, Angle off by: {angle:F1} deg");
+    }
+
+    private IEnumerator I_WaitToActive()
     {
         yield return new WaitForSeconds(activeDelay);
         isActive = true;
+    }
+
+    // Draws the required punch direction (yellow) when the ATP is selected in Scene view
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawRay(transform.position, GetRequiredDirection() * 0.4f);
     }
 }

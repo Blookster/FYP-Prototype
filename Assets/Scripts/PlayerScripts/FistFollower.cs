@@ -15,7 +15,7 @@ public class FistFollower : MonoBehaviour
     [Header("Fist Rotation Offset")]
     public Quaternion rotOffset = new Quaternion(180.0f, 0.0f, 0.0f, 0.0f);
 
-
+    public Vector3 rotOffsetEuler = new Vector3(180f, 0f, 0f);
     void LateUpdate()
     {
         if (controllerTransform == null)
@@ -28,7 +28,7 @@ public class FistFollower : MonoBehaviour
         transform.position = pos;
 
         // Match the controller's rotation.
-        transform.rotation = controllerTransform.rotation * rotOffset;
+        transform.rotation = controllerTransform.rotation * Quaternion.Euler(rotOffsetEuler);
 
         // Keep the configured glove scale.
         transform.localScale = customScale;

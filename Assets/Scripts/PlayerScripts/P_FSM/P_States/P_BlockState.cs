@@ -23,7 +23,7 @@ public class P_BlockState : P_State
     public void OnUpdate()
     {
         p_fsm.ReturnToFixedPosition();
-        p_fsm.RaiseHandsForBlock();
+        //p_fsm.RaiseHandsForBlock();
         if (!playerParameter.inputHandler.IsBlocking)
         {
             p_fsm.P_TransitionState(P_FSM.P_FighterState.Idle);

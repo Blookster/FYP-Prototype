@@ -31,14 +31,17 @@ public class GameManager : MonoBehaviour
     public P_FSM playerFsm;
 
     [Header("Fight Setup (VR distance fix)")]
-
     public bool recenterPlayer = true;
-
     public float engagementDistance = 1.2f;
+
     [Tooltip("Seconds to wait after pressing Play before the fight starts. Gives VR head tracking time to settle.")]
     public float readyDelay = 2.0f;
-
     public float restartDelay = 5.0f;
+
+    [Tooltip("Shifts XR Origin vertically once at startup so the player's eyes start at Target Eye Height above the floor.")]
+    public bool calibrateStartingHeight = true;
+    public float targetEyeHeight = 1.6f;
+    public float floorY = 0.0f;
 
     public E_HealthSystem enemyHealthscript;
     public P_HealthSystem playerHealthscript;
@@ -90,11 +93,15 @@ public class GameManager : MonoBehaviour
     void RecenterPlayerOnEnemy()
     {
         PlayerParameter pp = PlayerParameter.instance;
-        if (pp == null || pp.headCamera == null || pp.xrOrigin == null) return;
+        if (pp == null || pp.headCamera == null) return;
+
+        // Fallback to headCamera's root if xrOrigin wasn't cached
+        Transform rig = pp.xrOrigin != null ? pp.xrOrigin : pp.headCamera.root;
+        if (rig == null || enemyController == null) return;
 
         Vector3 enemyPos = enemyController.transform.position;
 
-        Vector3 awayFromEnemy = pp.xrOrigin.position - enemyPos;
+        Vector3 awayFromEnemy = rig.position - enemyPos;
         awayFromEnemy.y = 0.0f;
         if (awayFromEnemy.sqrMagnitude < 0.0001f) awayFromEnemy = -enemyController.transform.forward;
         awayFromEnemy.Normalize();
@@ -102,11 +109,20 @@ public class GameManager : MonoBehaviour
         Vector3 targetHead = enemyPos + awayFromEnemy * engagementDistance;
 
         Vector3 shift = targetHead - pp.headCamera.position;
-        shift.y = 0.0f;
 
-        pp.xrOrigin.position += shift;
+        if (calibrateStartingHeight)
+        {
+            float desiredHeadY = floorY + targetEyeHeight;
+            shift.y = desiredHeadY - pp.headCamera.position.y;
+        }
+        else
+        {
+            shift.y = 0.0f;
+        }
 
-        Debug.Log("[GameManager] Recentred the player by " + shift.magnitude.ToString("F2") + " m.");
+        rig.position += shift;
+
+        Debug.Log($"[GameManager] Recentered player. Shift: {shift}, New Eye Y: {pp.headCamera.position.y:F2}");
     }
 
     // ------------------------------------------------------------------------------------

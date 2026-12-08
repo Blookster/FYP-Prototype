@@ -24,7 +24,7 @@ public class P_IdleState : P_State
     public void OnUpdate()
     {
         p_fsm.ReturnToFixedPosition();
-        p_fsm.ReturnHandsToRest();
+        //p_fsm.ReturnHandsToRest();
         if (p_fsm.CheckArmExtension())
         {
             p_fsm.P_TransitionState(P_FSM.P_FighterState.Attack);
