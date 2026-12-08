@@ -1711,7 +1711,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 308895855403080074, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_TrackingType
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 926624859557033517, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_Enabled
@@ -1735,7 +1735,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2745417488594962387, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.52
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3662228625202844465, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LeftHand
@@ -1751,7 +1751,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3750345525951284777, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_ClearFlags
-      value: 4
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3750345525951284777, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: field of view
@@ -1795,7 +1795,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.123
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3040,8 +3040,8 @@ MonoBehaviour:
   currentGuard: 0
   maxGuard: 100
   headCamera: {fileID: 120328642}
-  leftHand: {fileID: 0}
-  rightHand: {fileID: 0}
+  leftHand: {fileID: 1660571536}
+  rightHand: {fileID: 312861707}
   isSpecialActive: 0
   specialDuration: 10
   specialDamage: 20
