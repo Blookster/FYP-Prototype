@@ -244,6 +244,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1154809606}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &240788191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: XRI Head/Position
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_ActionId: 1a9029f8-7a46-46b9-9eff-e9ae8365f611
 --- !u!1 &295681337
 GameObject:
   m_ObjectHideFlags: 0
@@ -958,6 +972,18 @@ PrefabInstance:
       propertyPath: m_TrackingType
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 308895855403080074, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_IgnoreTrackingState
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 308895855403080074, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_PositionInput.m_Reference
+      value: 
+      objectReference: {fileID: 240788191}
+    - target: {fileID: 308895855403080074, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_RotationInput.m_Reference
+      value: 
+      objectReference: {fileID: 1416237952}
     - target: {fileID: 926624859557033517, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -1029,6 +1055,18 @@ PrefabInstance:
     - target: {fileID: 6193509109182077956, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LocalPosition.y
       value: 1.244
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6252985296775346897, guid: c2e3873a8c22b7d4cab8b801e220ec8e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1156,7 +1194,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1002039942}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b3cc5e5afc18c04b8ef9710fdc577a0, type: 3}
   m_Name: 
@@ -1460,7 +1498,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5670346979764689515, guid: 46467a3245fa6cc48ab4b8ea1e48b724, type: 3}
       propertyPath: posOffset_Y
-      value: 0
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 5670346979764689515, guid: 46467a3245fa6cc48ab4b8ea1e48b724, type: 3}
       propertyPath: rotOffset.w
@@ -1739,6 +1777,20 @@ MonoBehaviour:
   currentVelocity: {x: 0, y: 0, z: 0}
   fistDirection: {x: 0, y: 0, z: 0}
   positionHistory: []
+--- !u!114 &1416237952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: XRI Head/Rotation
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_ActionId: aed87fe6-2b01-4dd2-a8fa-195578fd8158
 --- !u!1001 &1464723783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2684,7 +2736,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6336066590149190823, guid: 20e3ed345e4f7f9408a48cd6c25d4503, type: 3}
       propertyPath: posOffset_Y
-      value: 0
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 6336066590149190823, guid: 20e3ed345e4f7f9408a48cd6c25d4503, type: 3}
       propertyPath: rotOffset.w
