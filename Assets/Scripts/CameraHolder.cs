@@ -3,10 +3,21 @@ using UnityEngine;
 public class CameraHolder : MonoBehaviour
 {
     public GameObject camera;
-    Vector3 viewPoint = new Vector3(0, 1.5f, 0);
+    public Vector3 viewPoint = new Vector3(0, 1.095f, 0);
 
     private void Update()
     {
-        camera.transform.position = viewPoint;
+        if (camera.transform.position.y != viewPoint.y)
+        {
+            camera.transform.position = new Vector3(0, viewPoint.y, 0);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (camera.transform.position.y != viewPoint.y)
+        {
+            camera.transform.position = new Vector3(0, viewPoint.y, 0);
+        }
     }
 }
