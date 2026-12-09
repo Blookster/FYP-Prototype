@@ -12,7 +12,7 @@ public class EnemyController : MonoBehaviour
 
     public void AttackWhenTimeIsOver()
     {
-        anim.SetTrigger("Attack");
+        anim.SetTrigger("IsJab");
     }
 
     public void ActivePunch()
