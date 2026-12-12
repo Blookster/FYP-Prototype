@@ -77,6 +77,8 @@ public class ATP_Script : MonoBehaviour
         Vector3 requiredDir = GetRequiredDirection();
         float angle = Vector3.Angle(requiredDir, detector.fistDirection);
 
+        Debug.Log("Current Angle: " + angle);
+
         if (angle <= maxAllowedAngle)
         {
             isConsumed = true;

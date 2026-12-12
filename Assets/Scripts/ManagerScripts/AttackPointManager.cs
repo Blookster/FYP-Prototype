@@ -151,7 +151,8 @@ public class AttackPointManager : MonoBehaviour
             if (tooClose) continue;
 
             GameObject prefab = attackPoints[Random.Range(0, attackPoints.Count)];
-            GameObject spawned = Instantiate(prefab, sp.position, sp.rotation);
+            GameObject spawned = Instantiate(prefab, sp.position, prefab.transform.rotation);
+            
 
             activeAttackPoints.Add(spawned);
             usedPositions.Add(sp.position);
