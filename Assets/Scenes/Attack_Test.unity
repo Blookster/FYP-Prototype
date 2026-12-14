@@ -654,9 +654,9 @@ MonoBehaviour:
   counterAttackDelay: 0.5
   punchReach: 1.8
   punchDamage: 15
-  decisionInterval: 3
-  attackCooldown: 2
-  blockingCooldown: 3
+  decisionInterval: 2
+  attackCooldown: 1
+  blockingCooldown: 2
   blockDuration: 1
   dodgeDuration: 0.6
   idleWindowDuration: 3
